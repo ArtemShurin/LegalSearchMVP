@@ -1,7 +1,6 @@
 """
 Метрики уровня backend (в отличие от ml/metrics.py — те про сами вызовы LLM,
-эти про исходы запросов и ошибки БД). См. memory:
-project-backend-production-readiness, пункт 5.
+эти про исходы запросов и ошибки БД).
 """
 
 from prometheus_client import Counter

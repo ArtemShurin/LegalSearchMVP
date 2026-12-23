@@ -5,14 +5,12 @@ Retrieval-пайплайн: embed query -> Qdrant search (top-K) -> rerank (cros
 делаются — это backend/src/services/search_pipeline.py поверх этого модуля.
 """
 
-import os
+from contextlib import closing
 
-from qdrant_client import QdrantClient
 from qdrant_client.models import Filter
 
+from ml.corpus import QDRANT_URL, corpus_client
 from ml.models import get_embedder, get_reranker
-
-QDRANT_URL = os.environ.get("QDRANT_URL", "http://localhost:6333")
 
 
 def embed_query(query: str) -> list[float]:
@@ -35,19 +33,18 @@ def search_and_rerank(
     документу и отбор финального top-K — забота вызывающего кода
     (в одном документе может быть несколько чанков среди кандидатов).
     """
-    embedder = get_embedder()
     reranker = get_reranker()
-    client = QdrantClient(url=qdrant_url, timeout=30)
 
     query_vector = embed_query(query)
 
-    hits = client.search(
-        collection_name=collection,
-        query_vector=query_vector,
-        limit=retrieve_top_k,
-        query_filter=qdrant_filter,
-        with_payload=True,
-    )
+    with closing(corpus_client(qdrant_url)) as client:
+        hits = client.search(
+            collection_name=collection,
+            query_vector=query_vector,
+            limit=retrieve_top_k,
+            query_filter=qdrant_filter,
+            with_payload=True,
+        )
     if not hits:
         return []
 

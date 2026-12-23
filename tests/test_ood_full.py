@@ -270,13 +270,13 @@ def main():
 
     sys.path.insert(0, "tests")
     from test_pipeline import load_models, QDRANT_URL, COLLECTION, RELEVANCE_THRESHOLD
-    from qdrant_client import QdrantClient
+    from ml.corpus import corpus_client
 
     qdrant_url = args.qdrant or QDRANT_URL
 
     print("Загружаю модели...")
     embedder, reranker = load_models()
-    client = QdrantClient(url=qdrant_url, timeout=10)
+    client = corpus_client(url=qdrant_url, timeout=10)
     print(f"Порог релевантности: {RELEVANCE_THRESHOLD}\n")
 
     from test_pipeline import search

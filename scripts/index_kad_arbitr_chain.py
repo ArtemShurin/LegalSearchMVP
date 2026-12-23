@@ -407,7 +407,7 @@ def index_batch_chain(client: QdrantClient, model: SentenceTransformer, batch: l
 # Следующий запуск с ТЕМИ ЖЕ --category/--date-from/--date-to/--limit
 # автоматически подхватывает сохранённую страницу поиска, набранное
 # cases_new и уже просмотренные case_id — не нужно начинать с нуля после
-# снятия бана. Добавлено по явному запросу пользователя 2026-11-04.
+# снятия бана.
 
 def _checkpoint_path(category_key: str) -> str:
     return os.path.join(os.environ.get("TEMP", "C:/Windows/Temp"), f"kad_arbitr_checkpoint_{category_key}.json")
@@ -658,7 +658,7 @@ def run(
             # Раньше (index_kad_arbitr.py и первая версия этого файла) лимит считал
             # просмотренные — на практике реально проиндексированных оказывалось
             # заметно меньше (категория/дубли/незавершённость отсеивают большую
-            # часть). Изменено по явному запросу пользователя 2026-11-04: нужно
+            # часть). Нужно
             # гарантированное число РЕАЛЬНО новых дел, а не попыток.
             banned = False
             while stats["cases_new"] < limit:

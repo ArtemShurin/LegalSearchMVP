@@ -1,9 +1,9 @@
 # Секреты — никогда не коммитить, только .env.example
 .env
-.env.local
-backend/.env
-backend/.env.local
-frontend/.env.local
+.env.*
+!.env.example
+*.pem
+*.key
 
 # Python
 __pycache__/
@@ -25,5 +25,31 @@ frontend/next-env.d.ts
 .DS_Store
 .vscode/
 
-# Разовые debug-выводы, не исходный код
-scripts/out_utf8.txt
+# Локальные данные, выгрузки и журналы
+/data/
+/exports/
+*.log
+*.log.*
+*.pid
+*.sqlite3*
+/out.txt
+/scripts/out_utf8.txt
+/scripts/pravo_gov_missing_docs.jsonl
+
+# Рабочие материалы
+/LEGAL_SEARCH_LOCAL.txt
+/LegalSearch_H-DEV3_*.md
+/LegalSearch_all_12_custdev/
+*.doc
+*.docx
+*.pdf
+*.ppt
+*.pptx
+*.xls
+*.xlsx
+
+# Результаты прогонов и локальный эксперимент H3
+/test_results_*.json
+/results_*.json
+/tests/results_*.json
+/tests/h3_*

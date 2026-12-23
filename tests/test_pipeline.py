@@ -18,7 +18,8 @@ from qdrant_client.models import Filter, FieldCondition, MatchValue, Range
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from ml.models import EMBEDDING_MODEL, RERANKER_MODEL, load_models as _ml_load_models, get_embedder, get_reranker
 
-QDRANT_URL = "http://localhost:6333"
+from ml.corpus import QDRANT_URL, corpus_client
+
 COLLECTION = "public_docs"
 RETRIEVE_TOP_K = 20
 DEFAULT_RERANK_TOP_K = 5
@@ -377,15 +378,9 @@ def main():
 
     # Проверяем доступность Qdrant
     try:
-        client = QdrantClient(url=args.qdrant, timeout=10)
-        collections = client.get_collections().collections
-        names = [c.name for c in collections]
-        if COLLECTION not in names:
-            print(f"ОШИБКА: коллекция '{COLLECTION}' не найдена в Qdrant.")
-            print(f"Доступные коллекции: {names}")
-            sys.exit(1)
-        info = client.get_collection(COLLECTION)
-        print(f"Qdrant OK  |  коллекция '{COLLECTION}'  |  {info.points_count:,} векторов\n")
+        client = corpus_client(url=args.qdrant, timeout=10)
+        count = client.count(COLLECTION, exact=True).count
+        print(f"Qdrant OK  |  коллекция '{COLLECTION}'  |  {count:,} векторов\n")
     except Exception as e:
         print(f"ОШИБКА: не удалось подключиться к Qdrant по адресу {args.qdrant}")
         print(f"  {e}")

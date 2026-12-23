@@ -231,12 +231,12 @@ def run_full_pipeline(query: str):
     sys.path.insert(0, "tests")
     try:
         from test_pipeline import load_models, search, QDRANT_URL, COLLECTION
-        from qdrant_client import QdrantClient
+        from ml.corpus import corpus_client
     except ImportError as e:
         print(f"ОШИБКА импорта pipeline: {e}")
         sys.exit(1)
 
-    client = QdrantClient(url=QDRANT_URL, timeout=10)
+    client = corpus_client(url=QDRANT_URL, timeout=10)
     embedder, reranker = load_models()
 
     print(f"\n{'='*70}")

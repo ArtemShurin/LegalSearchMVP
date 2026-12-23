@@ -19,7 +19,7 @@ from ml.metrics import llm_request_duration_seconds, llm_queue_length
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 LLM_MODEL = os.environ.get("LLM_MODEL", "qwen2.5:7b")
 
-# Очередь на LLM-инференс (H-DEV3, см. memory: project-backend-production-readiness).
+# Очередь на LLM-инференс.
 # Ollama крутит одну модель на ОДНОЙ GPU — без этого параллельные запросы просто
 # встают в очередь CUDA без видимости для пользователя (зависший запрос без
 # обратной связи). LLM_CONCURRENCY=1 по умолчанию — ровно одна GPU, один слот.
@@ -58,7 +58,7 @@ def _release_llm_slot():
 
 # Известная проблема локальной квантизованной Qwen2.5-7B: иногда уверенно
 # "съезжает" в генерацию на китайском (вплоть до цитирования реальных статей
-# ГК КНР как будто это российское право) — см. memory: test-rewrite-comparison.
+# ГК КНР как будто это российское право).
 _CJK_PATTERN = re.compile(r'[一-鿿㐀-䶿豈-﫿]')
 
 
@@ -119,6 +119,13 @@ def _ollama_generate(prompt: str, num_predict: int, call_type: str) -> str:
         "prompt": prompt,
         "stream": False,
         "options": {"temperature": 0.1, "num_predict": num_predict},
+        # keep_alive=-1 — не давать Ollama выгружать модель из VRAM по
+        # дефолтному тайм-ауту простоя (5 мин). Иначе первый запрос после
+        # паузы платит холодный старт загрузки 7.6B модели (десятки секунд) —
+        # Тест 11.11.2026 поймал p95=59.4с именно
+        # по этой причине. Явно выгружать при необходимости: `ollama stop
+        # qwen2.5:7b` (освобождает VRAM, не убивает сам процесс Ollama).
+        "keep_alive": -1,
     }).encode()
     req = urllib.request.Request(
         f"{OLLAMA_URL}/api/generate",
@@ -166,6 +173,7 @@ async def stream_answer(query: str, sources: list) -> AsyncIterator[str]:
         "prompt": prompt,
         "stream": True,
         "options": {"temperature": 0.1, "num_predict": 512},
+        "keep_alive": -1,  # см. комментарий в _ollama_generate
     }
     await asyncio.to_thread(_acquire_llm_slot)
     try:

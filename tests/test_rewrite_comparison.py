@@ -287,14 +287,14 @@ def main():
     # Загружаем модели один раз
     sys.path.insert(0, "tests")
     from test_pipeline import load_models, QDRANT_URL, COLLECTION
-    from qdrant_client import QdrantClient
+    from ml.corpus import corpus_client
 
     print("[1/2] Загружаю embedder...")
     t0 = time.time()
     embedder, reranker = load_models()
     print(f"      готово за {time.time()-t0:.1f}с\n")
 
-    client = QdrantClient(url=QDRANT_URL, timeout=10)
+    client = corpus_client(url=QDRANT_URL, timeout=10)
 
     results = []
     total = len(TEST_QUERIES)

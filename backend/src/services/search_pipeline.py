@@ -4,7 +4,7 @@
   2. Если топ-1 score ниже порога — переформулировка бытового запроса через LLM (Qwen2.5-7B) и повтор поиска
   3. Генерация финального ответа через LLM — стримится клиенту (см. routers/search.py), а не отсюда.
 
-Пороги и промпты подобраны по результатам tests/test_*.py (см. memory: test-rewrite-comparison, test-strong-zone).
+Пороги и промпты подобраны по результатам tests/test_*.py.
 """
 
 import asyncio
@@ -28,7 +28,7 @@ COLLECTION = "public_docs"
 # контента (таблицы схем БД, списки полей) он даёт систематически заниженные
 # абсолютные score даже для явно релевантных чанков (наблюдались score вплоть до
 # -0.98 для того, что реально отвечало на вопрос). Обычный порог 2.0 отсекал бы почти
-# все такие совпадения. См. memory: project-backend-status.
+# все такие совпадения.
 INTERNAL_RELEVANCE_THRESHOLD = -2.0
 
 # Чанки в Qdrant нарезаны по 400 слов (см. scripts/index_pravo_gov.py и
@@ -75,7 +75,7 @@ def _build_qdrant_filter(filters, company_id: str | None, internal_only: bool) -
     есть переключатель "искать только во внутренних документах" из ТЗ —
     без него внутренние документы почти всегда проигрывают конкуренцию за
     top-20 с огромным публичным корпусом при обычных, не узкоспецифичных
-    формулировках вопроса (см. memory: project-backend-status, тест 2026-10-01).
+    формулировках вопроса.
     """
     must = []
     if filters and filters.category:
@@ -148,8 +148,7 @@ def _resolve_sources_sync(request: SearchRequest, company_id: str | None) -> tup
     диагностика каждой стадии пайплайна для журнала действий, см.
     src/services/activity_log.py и routers/search.py). debug нужен, чтобы по
     логу можно было отличить "у нас правда нет данных по этой теме" от
-    "ретривер/rewrite/порог не сработали, хотя данные есть" — явный запрос
-    пользователя 2026-11-04.
+    "ретривер/rewrite/порог не сработали, хотя данные есть".
     """
     qdrant_filter = _build_qdrant_filter(request.filters, company_id, request.internal_only)
     threshold = INTERNAL_RELEVANCE_THRESHOLD if request.internal_only else RELEVANCE_THRESHOLD

@@ -62,7 +62,7 @@ services:
 
   # Отдельный процесс для задач индексации документов компании (Arq, см.
   # backend/src/worker.py) — переживает рестарт backend-контейнера, задачи
-  # персистентны в Redis. См. memory: project-backend-production-readiness.
+  # персистентны в Redis.
   worker:
     build:
       context: .

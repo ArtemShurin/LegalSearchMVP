@@ -74,9 +74,7 @@ export function track(eventType: string, payload: Record<string, unknown> = {}) 
   // запроса), а не момент, когда пачка доехала до backend (та летит раз в
   // FLUSH_INTERVAL_MS — до 2с задержки, плюс сеть). Берётся здесь, в
   // момент вызова track(), а не в flush() — иначе разницы с server-side
-  // created_at не было бы смысла фиксировать отдельно. Явный запрос
-  // пользователя 2026-11-04: время каждой операции нужно "в этот самый
-  // момент", не когда она доехала до сервера.
+  // created_at не было бы смысла фиксировать отдельно.
   const client_ts = new Date().toISOString();
   queue.push({ event_type: eventType, session_id: getSessionId(), payload: { ...payload, client_ts } });
   if (queue.length >= MAX_BATCH_SIZE) {

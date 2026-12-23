@@ -14,7 +14,7 @@ router = APIRouter(prefix="/telemetry", tags=["telemetry"])
 # search_request_sent/search_sources_shown/search_answer_rendered —
 # моменты жизненного цикла поиска, зафиксированные на фронте В МОМЕНТ
 # самого события (client_ts в payload, см. frontend/src/lib/telemetry.ts),
-# а не когда они доехали до backend — явный запрос пользователя 2026-11-04.
+# а не когда они доехали до backend.
 _ALLOWED_EVENT_TYPES = {
     "page_view", "click", "input_change",
     "search_request_sent", "search_sources_shown", "search_answer_rendered",
